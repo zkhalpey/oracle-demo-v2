@@ -115,19 +115,68 @@ function renderFacets(){
 }
 
 // ---------- Modal ----------
+let currentVideo = null;
+
 function openVideo(id,jumpChapter){
   const v = VIDEOS.find(x=>x.id===id);
   if(!v) return;
+  currentVideo = v;
   document.getElementById("m-title").textContent = v.title;
   document.getElementById("m-meta").textContent = `${v.surgeon} · ${v.duration} · ${DIFF_LABEL[v.difficulty]} · ${v.date}`;
   document.getElementById("m-chapters").innerHTML = v.chapters.map((c,i)=>`
-    <div class="chap" data-sec="${c.sec}" data-ts="${c.t}" data-title="${c.title.replace(/"/g,'&quot;')}">
+    <div class="chap" data-sec="${c.sec}" data-ts="${c.t}" data-title="${c.title.replace(/"/g,'&quot;')}" data-detail="${c.detail.replace(/"/g,'&quot;')}">
       <span class="ts">${c.t}</span>
       <div><div class="ct">${c.title}</div><div class="cd">${c.detail}</div></div>
     </div>`).join("");
+  const vid = document.getElementById("m-video");
+  // Rebuild modal body if it was replaced by compare mode
+  if(!vid){
+    document.querySelector(".modalbody").innerHTML = `
+      <div class="player" id="m-player">
+        <video id="m-video" controls preload="metadata" playsinline
+          src="https://www.w3schools.com/html/mov_bbb.mp4"
+          style="width:100%;height:100%;background:#000;object-fit:cover"></video>
+        <div id="m-overlay" style="position:absolute;left:12px;bottom:56px;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);border-left:3px solid var(--red);padding:8px 12px;border-radius:6px;font-size:12px;color:white;max-width:70%;pointer-events:none;opacity:0;transition:opacity 0.2s">
+          <div id="m-current-chap" style="font-weight:700"></div>
+          <div id="m-current-detail" style="font-size:11px;color:var(--ink2);margin-top:2px"></div>
+        </div>
+        <div style="position:absolute;top:10px;left:10px;background:rgba(206,48,44,0.92);color:white;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 8px;border-radius:4px">DEMO STREAM · GAUDIANI FEED ON PILOT</div>
+      </div>
+      <div class="chapters">
+        <h4>CHAPTERS · CLICK TO JUMP</h4>
+        <div id="m-chapters">${v.chapters.map(c=>`<div class="chap" data-sec="${c.sec}" data-ts="${c.t}" data-title="${c.title.replace(/"/g,'&quot;')}" data-detail="${c.detail.replace(/"/g,'&quot;')}"><span class="ts">${c.t}</span><div><div class="ct">${c.title}</div><div class="cd">${c.detail}</div></div></div>`).join("")}</div>
+      </div>`;
+  }
+  const video = document.getElementById("m-video");
+  // Wire timeupdate -> highlight active chapter
+  video.ontimeupdate = ()=>{
+    if(!currentVideo) return;
+    // Scale: map video duration to surgical-video durationSec
+    const realRatio = video.duration ? (video.currentTime / video.duration) : 0;
+    const scaledSec = realRatio * currentVideo.durationSec;
+    const chaps = currentVideo.chapters;
+    let active = chaps[0];
+    for(const c of chaps){if(scaledSec >= c.sec) active = c}
+    document.querySelectorAll(".chap").forEach(el=>{
+      el.classList.toggle("active", el.dataset.ts === active.t);
+    });
+    const ov = document.getElementById("m-overlay");
+    if(ov){
+      document.getElementById("m-current-chap").textContent = `▶ ${active.t} — ${active.title}`;
+      document.getElementById("m-current-detail").textContent = active.detail;
+      ov.style.opacity = "1";
+    }
+  };
   const initial = jumpChapter ? v.chapters.find(c=>c.t===jumpChapter) : v.chapters[0];
-  document.getElementById("m-current-chap").textContent = initial ? `▶ ${initial.t} — ${initial.title}` : "";
   document.getElementById("modal").classList.add("show");
+  // Seek after metadata loads
+  const seekTo = (sec)=>{
+    if(!isFinite(video.duration)){video.addEventListener("loadedmetadata",()=>seekTo(sec),{once:true});return}
+    const ratio = sec / v.durationSec;
+    video.currentTime = Math.min(video.duration * ratio, video.duration - 0.1);
+    video.play().catch(()=>{});
+  };
+  if(initial) seekTo(initial.sec);
 }
 function closeModal(){document.getElementById("modal").classList.remove("show")}
 
@@ -295,7 +344,20 @@ function init(){
     if(chap){
       document.querySelectorAll(".chap").forEach(c=>c.classList.remove("active"));
       chap.classList.add("active");
-      document.getElementById("m-current-chap").textContent = `▶ ${chap.dataset.ts} — ${chap.dataset.title}`;
+      const sec = parseInt(chap.dataset.sec,10);
+      const video = document.getElementById("m-video");
+      if(video && currentVideo){
+        const ratio = sec / currentVideo.durationSec;
+        const seek = ()=>{video.currentTime = Math.min(video.duration * ratio, video.duration - 0.1); video.play().catch(()=>{})};
+        if(isFinite(video.duration)) seek();
+        else video.addEventListener("loadedmetadata",seek,{once:true});
+      }
+      const cc = document.getElementById("m-current-chap");
+      const cd = document.getElementById("m-current-detail");
+      if(cc) cc.textContent = `▶ ${chap.dataset.ts} — ${chap.dataset.title}`;
+      if(cd) cd.textContent = chap.dataset.detail || "";
+      const ov = document.getElementById("m-overlay");
+      if(ov) ov.style.opacity = "1";
       return;
     }
     const jump = e.target.closest("[data-jump]");

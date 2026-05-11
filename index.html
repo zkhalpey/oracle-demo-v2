@@ -307,12 +307,15 @@ footer{border-top:1px solid var(--line);padding:20px 24px;margin-top:40px}
     </div>
     <div class="modalbody">
       <div class="player" id="m-player">
-        <div class="placeholder">
-          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 20,12 8,19"/></svg>
-          <div style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:6px">Video player placeholder</div>
-          <div style="font-size:12px">Live demo will stream from CTSNet CDN. Click chapters at right to jump to timestamp.</div>
-          <div id="m-current-chap" style="margin-top:14px;font-size:12px;color:var(--green);font-weight:700"></div>
+        <video id="m-video" controls preload="metadata" playsinline
+          src="https://www.w3schools.com/html/mov_bbb.mp4"
+          poster=""
+          style="width:100%;height:100%;background:#000;object-fit:cover"></video>
+        <div id="m-overlay" style="position:absolute;left:12px;bottom:56px;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);border-left:3px solid var(--red);padding:8px 12px;border-radius:6px;font-size:12px;color:white;max-width:70%;pointer-events:none;opacity:0;transition:opacity 0.2s">
+          <div id="m-current-chap" style="font-weight:700"></div>
+          <div id="m-current-detail" style="font-size:11px;color:var(--ink2);margin-top:2px"></div>
         </div>
+        <div style="position:absolute;top:10px;left:10px;background:rgba(206,48,44,0.92);color:white;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 8px;border-radius:4px">DEMO STREAM · GAUDIANI FEED ON PILOT</div>
       </div>
       <div class="chapters">
         <h4>CHAPTERS · CLICK TO JUMP</h4>

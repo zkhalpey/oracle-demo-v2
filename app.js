@@ -91,6 +91,7 @@ function renderGrid(){
         <div class="cardauth">${v.surgeon}</div>
         <div class="tags">${v.anatomy.slice(0,3).map(a=>`<span class="tag">${a}</span>`).join("")}</div>
         ${state.query && score ? `<div class="match">Match score: ${score}</div>` : ""}
+        <a href="${v.ctsnetUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#f87171;letter-spacing:0.5px;text-decoration:none;padding:6px 10px;background:rgba(206,48,44,0.12);border:1px solid rgba(206,48,44,0.35);border-radius:6px;width:fit-content">VIEW ON CTSNET ↗</a>
       </div>
     </div>`;
   }).join("");
@@ -123,60 +124,53 @@ function openVideo(id,jumpChapter){
   currentVideo = v;
   document.getElementById("m-title").textContent = v.title;
   document.getElementById("m-meta").textContent = `${v.surgeon} · ${v.duration} · ${DIFF_LABEL[v.difficulty]} · ${v.date}`;
-  document.getElementById("m-chapters").innerHTML = v.chapters.map((c,i)=>`
-    <div class="chap" data-sec="${c.sec}" data-ts="${c.t}" data-title="${c.title.replace(/"/g,'&quot;')}" data-detail="${c.detail.replace(/"/g,'&quot;')}">
-      <span class="ts">${c.t}</span>
-      <div><div class="ct">${c.title}</div><div class="cd">${c.detail}</div></div>
-    </div>`).join("");
-  const vid = document.getElementById("m-video");
-  // Rebuild modal body if it was replaced by compare mode
-  if(!vid){
+  // Rebuild modal body if compare mode replaced it
+  if(!document.getElementById("m-fallback")){
     document.querySelector(".modalbody").innerHTML = `
       <div class="player" id="m-player">
-        <video id="m-video" controls preload="metadata" playsinline
-          src="https://www.w3schools.com/html/mov_bbb.mp4"
-          style="width:100%;height:100%;background:#000;object-fit:cover"></video>
-        <div id="m-overlay" style="position:absolute;left:12px;bottom:56px;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);border-left:3px solid var(--red);padding:8px 12px;border-radius:6px;font-size:12px;color:white;max-width:70%;pointer-events:none;opacity:0;transition:opacity 0.2s">
+        <div id="m-fallback" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;background:linear-gradient(135deg,#0C2452,#060F1E)">
+          <div style="font-size:11px;font-weight:800;letter-spacing:3px;color:var(--red);margin-bottom:14px">CTSNET ATLAS · GAUDIANI SERIES</div>
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="#CE302C" style="margin-bottom:16px"><polygon points="8,5 20,12 8,19"/></svg>
+          <div style="font-size:16px;font-weight:800;color:var(--ink);margin-bottom:8px;max-width:480px" id="m-fallback-title"></div>
+          <div style="font-size:13px;color:var(--ink3);margin-bottom:22px;line-height:1.5;max-width:520px">CTSNet hosts the canonical Gaudiani video on their platform. Click below to watch the full operative video. Use the chapters on the right to navigate the procedure timeline.</div>
+          <a id="m-watch" target="_blank" rel="noopener" style="background:#CE302C;color:white;font-weight:800;font-size:13px;letter-spacing:1px;padding:12px 24px;border-radius:10px;text-decoration:none;display:inline-flex;align-items:center;gap:8px">▶ WATCH ON CTSNET.ORG →</a>
+          <div style="margin-top:18px;font-size:11px;color:rgba(165,211,233,0.55);max-width:480px">CTSNet partnership demo · Khalpey AI Lab adds the semantic search, chapter index, and Shumway AI tutor on top of CTSNet's video infrastructure.</div>
+        </div>
+        <div id="m-overlay" style="position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);border-left:3px solid var(--red);padding:8px 12px;border-radius:6px;font-size:12px;color:white;max-width:70%;pointer-events:none;opacity:0;transition:opacity 0.2s;z-index:3">
           <div id="m-current-chap" style="font-weight:700"></div>
           <div id="m-current-detail" style="font-size:11px;color:var(--ink2);margin-top:2px"></div>
         </div>
-        <div style="position:absolute;top:10px;left:10px;background:rgba(206,48,44,0.92);color:white;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 8px;border-radius:4px">DEMO STREAM · GAUDIANI FEED ON PILOT</div>
+        <div style="position:absolute;top:10px;left:10px;background:rgba(206,48,44,0.92);color:white;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 8px;border-radius:4px;z-index:3">CTSNET ATLAS</div>
       </div>
       <div class="chapters">
-        <h4>CHAPTERS · CLICK TO JUMP</h4>
-        <div id="m-chapters">${v.chapters.map(c=>`<div class="chap" data-sec="${c.sec}" data-ts="${c.t}" data-title="${c.title.replace(/"/g,'&quot;')}" data-detail="${c.detail.replace(/"/g,'&quot;')}"><span class="ts">${c.t}</span><div><div class="ct">${c.title}</div><div class="cd">${c.detail}</div></div></div>`).join("")}</div>
+        <h4>CHAPTERS · CLICK TO OPEN ON CTSNET</h4>
+        <div id="m-chapters"></div>
+        <a href="${v.ctsnetUrl}" target="_blank" rel="noopener" style="display:block;margin-top:14px;padding:10px 12px;background:rgba(206,48,44,0.15);border:1px solid rgba(206,48,44,0.4);color:#f87171;font-weight:700;font-size:12px;text-align:center;border-radius:8px;text-decoration:none;letter-spacing:1px">VIEW FULL VIDEO ON CTSNET.ORG →</a>
       </div>`;
   }
-  const video = document.getElementById("m-video");
-  // Wire timeupdate -> highlight active chapter
-  video.ontimeupdate = ()=>{
-    if(!currentVideo) return;
-    // Scale: map video duration to surgical-video durationSec
-    const realRatio = video.duration ? (video.currentTime / video.duration) : 0;
-    const scaledSec = realRatio * currentVideo.durationSec;
-    const chaps = currentVideo.chapters;
-    let active = chaps[0];
-    for(const c of chaps){if(scaledSec >= c.sec) active = c}
-    document.querySelectorAll(".chap").forEach(el=>{
-      el.classList.toggle("active", el.dataset.ts === active.t);
-    });
-    const ov = document.getElementById("m-overlay");
-    if(ov){
-      document.getElementById("m-current-chap").textContent = `▶ ${active.t} — ${active.title}`;
-      document.getElementById("m-current-detail").textContent = active.detail;
-      ov.style.opacity = "1";
-    }
-  };
+  // Update fallback panel + watch link
+  document.getElementById("m-fallback-title").textContent = v.title;
+  document.getElementById("m-watch").href = v.ctsnetUrl;
+  // Render chapters (each clickable → opens CTSNet URL; chapter timestamp shown for reference)
+  document.getElementById("m-chapters").innerHTML = v.chapters.map(c=>`
+    <div class="chap" data-sec="${c.sec}" data-ts="${c.t}" data-title="${c.title.replace(/"/g,'&quot;')}" data-detail="${c.detail.replace(/"/g,'&quot;')}" data-ctsnet="${v.ctsnetUrl}">
+      <span class="ts">${c.t}</span>
+      <div><div class="ct">${c.title} <span style="font-size:10px;color:var(--red);font-weight:800;margin-left:4px">↗</span></div><div class="cd">${c.detail}</div></div>
+    </div>`).join("");
+  // Update "view full video" link if it exists
+  const viewBtn = document.querySelector(".chapters a[href*='ctsnet']");
+  if(viewBtn) viewBtn.href = v.ctsnetUrl;
+
+  // Highlight initial chapter
   const initial = jumpChapter ? v.chapters.find(c=>c.t===jumpChapter) : v.chapters[0];
+  if(initial){
+    document.querySelectorAll(".chap").forEach(el=>el.classList.toggle("active", el.dataset.ts === initial.t));
+    const ov = document.getElementById("m-overlay");
+    document.getElementById("m-current-chap").textContent = `▶ ${initial.t} — ${initial.title}`;
+    document.getElementById("m-current-detail").textContent = initial.detail;
+    if(ov) ov.style.opacity = "1";
+  }
   document.getElementById("modal").classList.add("show");
-  // Seek after metadata loads
-  const seekTo = (sec)=>{
-    if(!isFinite(video.duration)){video.addEventListener("loadedmetadata",()=>seekTo(sec),{once:true});return}
-    const ratio = sec / v.durationSec;
-    video.currentTime = Math.min(video.duration * ratio, video.duration - 0.1);
-    video.play().catch(()=>{});
-  };
-  if(initial) seekTo(initial.sec);
 }
 function closeModal(){document.getElementById("modal").classList.remove("show")}
 
@@ -215,14 +209,17 @@ function renderShumwayMessage(question,result){
     const v = VIDEOS.find(x=>x.id===result.cite.videoId);
     const extras = result.extraCites.map(ec=>{
       const ev = VIDEOS.find(x=>x.id===ec.videoId);
-      return `<div style="margin-top:6px"><strong>Also:</strong> <a data-jump="${ec.videoId}" data-chap="${ec.chapter}">${ev.title.split("—")[0].trim()} @ ${ec.chapter}</a> — ${ec.chapterTitle}</div>`;
+      return `<div style="margin-top:6px"><strong>Also:</strong> <a href="${ev.ctsnetUrl}" target="_blank" rel="noopener" data-jump="${ec.videoId}" data-chap="${ec.chapter}">${ev.title.split("—")[0].trim()} @ ${ec.chapter} ↗</a> — ${ec.chapterTitle}</div>`;
     }).join("");
     const citeText = vancouverCite(result.cite.videoId,result.cite.chapter);
     citeHTML = `
       <div class="cite">
-        <strong>📺 Source:</strong> <a data-jump="${result.cite.videoId}" data-chap="${result.cite.chapter}">${v.title} @ ${result.cite.chapter}</a> — ${result.cite.chapterTitle}
+        <strong>📺 Source:</strong> <a href="${v.ctsnetUrl}" target="_blank" rel="noopener" data-jump="${result.cite.videoId}" data-chap="${result.cite.chapter}">${v.title} @ ${result.cite.chapter} ↗</a> — ${result.cite.chapterTitle}
         ${extras}
-        <div class="copy-cite" data-cite="${citeText.replace(/"/g,'&quot;')}">📋 COPY VANCOUVER CITATION</div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <a href="${v.ctsnetUrl}" target="_blank" rel="noopener" style="font-size:10px;font-weight:800;letter-spacing:1px;color:#f87171;background:rgba(206,48,44,0.15);border:1px solid rgba(206,48,44,0.4);padding:5px 10px;border-radius:5px;text-decoration:none">▶ WATCH ON CTSNET</a>
+          <span class="copy-cite" data-cite="${citeText.replace(/"/g,'&quot;')}">📋 COPY VANCOUVER CITATION</span>
+        </div>
       </div>`;
   }
   aiMsg.innerHTML = `<div class="who">SHUMWAY AI · v2</div><div>${result.answer}</div>${citeHTML}`;
@@ -344,20 +341,16 @@ function init(){
     if(chap){
       document.querySelectorAll(".chap").forEach(c=>c.classList.remove("active"));
       chap.classList.add("active");
-      const sec = parseInt(chap.dataset.sec,10);
-      const video = document.getElementById("m-video");
-      if(video && currentVideo){
-        const ratio = sec / currentVideo.durationSec;
-        const seek = ()=>{video.currentTime = Math.min(video.duration * ratio, video.duration - 0.1); video.play().catch(()=>{})};
-        if(isFinite(video.duration)) seek();
-        else video.addEventListener("loadedmetadata",seek,{once:true});
-      }
       const cc = document.getElementById("m-current-chap");
       const cd = document.getElementById("m-current-detail");
       if(cc) cc.textContent = `▶ ${chap.dataset.ts} — ${chap.dataset.title}`;
       if(cd) cd.textContent = chap.dataset.detail || "";
       const ov = document.getElementById("m-overlay");
       if(ov) ov.style.opacity = "1";
+      // Open CTSNet article in new tab
+      if(chap.dataset.ctsnet){
+        window.open(chap.dataset.ctsnet, "_blank", "noopener");
+      }
       return;
     }
     const jump = e.target.closest("[data-jump]");

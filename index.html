@@ -167,8 +167,8 @@ footer{border-top:1px solid var(--line);padding:20px 24px;margin-top:40px}
       <a href="#" class="logo"><span class="or">OR</span><span class="acle">acle</span><span class="v2badge">V2</span></a>
       <div class="divline"></div>
       <div>
-        <div class="subtitle">GAUDIANI ATLAS · MITRAL VALVE REPAIR</div>
-        <div class="subtitle2">8 videos · Semantic AI · Khalpey AI Lab</div>
+    <div style="font-size:10px;letter-spacing:2px;font-weight:800;color:var(--ink2)">GAUDIANI ATLAS · MITRAL VALVE REPAIR</div>
+        <div class="subtitle2">8 videos · Semantic AI · <a href="https://www.ctsnet.org/atlas/cardiac-surgery#ctsnet-atlas-chapter-mitral-valve-repair" target="_blank" rel="noopener" style="color:#f87171;text-decoration:underline">CTSNet Source ↗</a></div>
       </div>
     </div>
     <div class="status">
@@ -307,15 +307,21 @@ footer{border-top:1px solid var(--line);padding:20px 24px;margin-top:40px}
     </div>
     <div class="modalbody">
       <div class="player" id="m-player">
-        <video id="m-video" controls preload="metadata" playsinline
-          src="https://www.w3schools.com/html/mov_bbb.mp4"
-          poster=""
-          style="width:100%;height:100%;background:#000;object-fit:cover"></video>
-        <div id="m-overlay" style="position:absolute;left:12px;bottom:56px;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);border-left:3px solid var(--red);padding:8px 12px;border-radius:6px;font-size:12px;color:white;max-width:70%;pointer-events:none;opacity:0;transition:opacity 0.2s">
+        <iframe id="m-iframe" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+          style="width:100%;height:100%;border:0;background:#000;display:none"></iframe>
+        <div id="m-fallback" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;background:linear-gradient(135deg,#0C2452,#060F1E)">
+          <div style="font-size:11px;font-weight:800;letter-spacing:3px;color:var(--red);margin-bottom:14px">CTSNET ATLAS · GAUDIANI SERIES</div>
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="var(--red)" style="margin-bottom:16px"><polygon points="8,5 20,12 8,19"/></svg>
+          <div style="font-size:16px;font-weight:800;color:var(--ink);margin-bottom:8px;max-width:480px" id="m-fallback-title">Video hosted on CTSNet.org</div>
+          <div style="font-size:13px;color:var(--ink3);margin-bottom:22px;line-height:1.5;max-width:520px">CTSNet hosts the canonical Gaudiani video on their platform. Click below to watch the full operative video. Use the chapters on the right to navigate the timeline of the procedure.</div>
+          <a id="m-watch" href="#" target="_blank" rel="noopener" style="background:var(--red);color:white;font-weight:800;font-size:13px;letter-spacing:1px;padding:12px 24px;border-radius:10px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform 0.15s">▶ WATCH ON CTSNET.ORG →</a>
+          <div style="margin-top:18px;font-size:11px;color:rgba(165,211,233,0.55);max-width:480px">CTSNet partnership demo · Khalpey AI Lab adds the semantic search, chapter index, and Shumway AI tutor layer on top of CTSNet's video infrastructure.</div>
+        </div>
+        <div id="m-overlay" style="position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);border-left:3px solid var(--red);padding:8px 12px;border-radius:6px;font-size:12px;color:white;max-width:70%;pointer-events:none;opacity:0;transition:opacity 0.2s;z-index:3">
           <div id="m-current-chap" style="font-weight:700"></div>
           <div id="m-current-detail" style="font-size:11px;color:var(--ink2);margin-top:2px"></div>
         </div>
-        <div style="position:absolute;top:10px;left:10px;background:rgba(206,48,44,0.92);color:white;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 8px;border-radius:4px">DEMO STREAM · GAUDIANI FEED ON PILOT</div>
+        <div style="position:absolute;top:10px;left:10px;background:rgba(206,48,44,0.92);color:white;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 8px;border-radius:4px;z-index:3">CTSNET ATLAS</div>
       </div>
       <div class="chapters">
         <h4>CHAPTERS · CLICK TO JUMP</h4>

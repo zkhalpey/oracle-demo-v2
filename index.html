@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORacle v2 — Surgical Video Intelligence</title>
+<meta name="description" content="ORacle v2 — AI-powered semantic search and Shumway AI tutor over the Gaudiani Mitral Valve Atlas. Khalpey AI Lab × CTSNet partnership demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060F1E; --panel:#0C2452; --panel2:#0F2A5E;
+  --line:rgba(11,103,190,0.25); --line2:rgba(11,103,190,0.5);
+  --ink:#F0F8FF; --ink2:#A5D3E9; --ink3:#7EB8D9;
+  --red:#CE302C; --green:#22c55e; --amber:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+a{color:inherit;text-decoration:none}
+
+/* Header */
+header{position:sticky;top:0;z-index:100;background:rgba(6,15,30,0.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1480px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:1px;font-weight:900;font-size:26px;letter-spacing:-1px}
+.logo .or{color:var(--red)} .logo .acle{color:var(--ink)}
+.v2badge{margin-left:8px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.4);color:var(--green);font-size:10px;font-weight:800;padding:3px 8px;border-radius:4px;letter-spacing:1.5px}
+.subtitle{font-size:10px;letter-spacing:2px;color:var(--ink2);font-weight:800}
+.subtitle2{font-size:10px;color:rgba(165,211,233,0.5)}
+.divline{width:1px;height:26px;background:rgba(165,211,233,0.18)}
+.status{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink3)}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.demo-tag{background:rgba(206,48,44,0.12);border:1px solid rgba(206,48,44,0.4);color:#f87171;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
+
+/* Hero */
+.hero{padding:32px 24px 24px;background:linear-gradient(180deg,rgba(11,103,190,0.06) 0%,transparent 100%);border-bottom:1px solid rgba(11,103,190,0.15);text-align:center}
+.hero .label{font-size:11px;font-weight:800;letter-spacing:3px;color:var(--red);margin-bottom:10px}
+.hero h1{font-weight:900;letter-spacing:-1.5px;line-height:1.05}
+.hero h1 .big{font-size:56px}
+.hero h1 .big .or{color:var(--red)} .hero h1 .big .acle{color:var(--ink)}
+.hero h1 .sub{display:block;font-size:22px;font-weight:700;margin-top:6px;background:linear-gradient(90deg,#A5D3E9,#0B67BE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:0}
+.hero p{font-size:14px;color:var(--ink3);max-width:620px;margin:14px auto 22px;line-height:1.6}
+
+/* Tabs */
+.tabs{display:flex;justify-content:center;gap:6px}
+.tab{padding:9px 18px;font-size:13px;font-weight:700;color:var(--ink3);border:1px solid var(--line);border-radius:10px;transition:all 0.15s}
+.tab.active{background:linear-gradient(135deg,#0B67BE,#0C2452);color:white;border-color:transparent;box-shadow:0 4px 14px rgba(11,103,190,0.4)}
+.tab:hover:not(.active){background:rgba(11,103,190,0.1);color:var(--ink)}
+
+/* Main */
+.main{max-width:1480px;margin:0 auto;padding:24px}
+
+/* Search bar */
+.searchwrap{max-width:820px;margin:0 auto 16px;position:relative}
+.searchbox{display:flex;align-items:center;background:rgba(12,36,82,0.6);border:1px solid var(--line2);border-radius:14px;padding:14px 18px;transition:all 0.15s}
+.searchbox:focus-within{border-color:#0B67BE;box-shadow:0 0 0 4px rgba(11,103,190,0.15)}
+.searchbox svg{width:18px;height:18px;color:var(--ink3);margin-right:12px;flex-shrink:0}
+.searchbox input{flex:1;background:none;border:none;outline:none;color:var(--ink);font-size:15px}
+.searchbox input::placeholder{color:rgba(126,184,217,0.5)}
+.searchmeta{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--ink3);font-weight:600}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:820px;margin:0 auto 24px}
+.chip{padding:6px 12px;font-size:12px;font-weight:600;background:rgba(11,103,190,0.1);border:1px solid var(--line);border-radius:20px;color:var(--ink2);transition:all 0.15s}
+.chip:hover,.chip.active{background:rgba(11,103,190,0.3);color:var(--ink);border-color:var(--line2)}
+
+/* Layout: sidebar + grid */
+.layout{display:grid;grid-template-columns:260px 1fr;gap:24px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+.side{background:rgba(12,36,82,0.4);border:1px solid var(--line);border-radius:14px;padding:18px;height:fit-content;position:sticky;top:88px}
+.side h3{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--ink2);margin-bottom:10px;text-transform:uppercase}
+.side .group{margin-bottom:20px}
+.facet{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;font-size:13px;color:var(--ink3);border-radius:6px;cursor:pointer;transition:all 0.1s}
+.facet:hover{background:rgba(11,103,190,0.1);color:var(--ink)}
+.facet.active{background:rgba(11,103,190,0.25);color:var(--ink);font-weight:600}
+.facet .count{font-size:11px;color:rgba(126,184,217,0.6);font-weight:600}
+
+.modebar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.modebar .count-pill{font-size:13px;font-weight:700;color:var(--ink3)}
+.sort{margin-left:auto;background:rgba(12,36,82,0.6);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink);font-size:12px}
+.mode-toggle{display:flex;background:rgba(12,36,82,0.6);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mode-toggle button{padding:6px 12px;font-size:12px;color:var(--ink3)}
+.mode-toggle button.active{background:rgba(11,103,190,0.4);color:white}
+
+/* Cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:rgba(12,36,82,0.5);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:all 0.18s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 12px 32px rgba(0,0,0,0.4)}
+.thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#0C2452,#060F1E);position:relative;overflow:hidden}
+.thumb::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(11,103,190,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(11,103,190,0.08) 1px,transparent 1px);background-size:24px 24px}
+.thumb::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,rgba(11,103,190,0.25),transparent 60%)}
+.play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:rgba(206,48,44,0.92);display:flex;align-items:center;justify-content:center;transition:transform 0.15s;z-index:2}
+.card:hover .play{transform:translate(-50%,-50%) scale(1.1)}
+.duration{position:absolute;bottom:10px;right:10px;background:var(--red);color:white;font-size:11px;font-weight:800;padding:3px 8px;border-radius:5px;z-index:2}
+.cardbody{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column}
+.cardmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.diff{font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:4px;text-transform:uppercase}
+.diff-intro{background:rgba(34,197,94,0.15);color:#22c55e}
+.diff-inter{background:rgba(245,158,11,0.15);color:#f59e0b}
+.diff-adv{background:rgba(239,68,68,0.15);color:#ef4444}
+.diff-expert{background:rgba(168,85,247,0.18);color:#c084fc}
+.cardtitle{font-size:14px;font-weight:700;line-height:1.4;color:var(--ink);margin-bottom:8px}
+.cardauth{font-size:12px;color:var(--ink3);margin-bottom:10px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.tag{font-size:10px;font-weight:600;padding:3px 7px;background:rgba(11,103,190,0.15);color:var(--ink2);border-radius:4px}
+.match{font-size:11px;color:var(--green);font-weight:700;margin-top:6px}
+.compare-btn{position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.2);color:white;font-size:11px;padding:4px 9px;border-radius:6px;z-index:3;backdrop-filter:blur(8px)}
+.compare-btn.active{background:var(--green);border-color:var(--green);color:white}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(8px)}
+.modal.show{display:flex}
+.modalbox{background:#0C2452;border:1px solid var(--line2);border-radius:18px;max-width:1100px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.modalhead{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.modalhead h2{font-size:18px;font-weight:800}
+.modalhead .meta{font-size:12px;color:var(--ink3);margin-top:4px}
+.modalclose{font-size:24px;color:var(--ink3);width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.modalclose:hover{background:rgba(255,255,255,0.1);color:var(--ink)}
+.modalbody{display:grid;grid-template-columns:1.5fr 1fr;overflow:hidden;flex:1}
+@media(max-width:900px){.modalbody{grid-template-columns:1fr}}
+.player{background:#000;aspect-ratio:16/9;position:relative;display:flex;align-items:center;justify-content:center}
+.player video{width:100%;height:100%;background:#000}
+.placeholder{text-align:center;color:var(--ink3);padding:40px}
+.placeholder svg{width:64px;height:64px;color:var(--red);margin-bottom:12px}
+.chapters{padding:18px 22px;overflow-y:auto;max-height:60vh}
+.chapters h4{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--ink2);margin-bottom:12px}
+.chap{padding:10px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;transition:background 0.1s}
+.chap:hover{background:rgba(11,103,190,0.15)}
+.chap.active{background:rgba(11,103,190,0.25)}
+.chap .ts{font-family:monospace;font-size:11px;color:var(--red);font-weight:700;flex-shrink:0;width:56px}
+.chap .ct{font-size:13px;color:var(--ink);line-height:1.4}
+.chap .cd{font-size:11px;color:var(--ink3);margin-top:2px}
+
+/* Shumway */
+.shumway-wrap{max-width:900px;margin:0 auto}
+.chat{background:rgba(12,36,82,0.5);border:1px solid var(--line);border-radius:14px;padding:20px;min-height:400px;display:flex;flex-direction:column;gap:16px}
+.msg{padding:14px 18px;border-radius:12px;line-height:1.6;font-size:14px}
+.msg.user{background:rgba(11,103,190,0.25);align-self:flex-end;max-width:80%}
+.msg.ai{background:rgba(12,36,82,0.7);border:1px solid var(--line);align-self:flex-start;max-width:90%}
+.msg.ai .who{font-size:10px;font-weight:800;letter-spacing:2px;color:var(--red);margin-bottom:6px}
+.msg.ai .cite{margin-top:10px;padding:10px 12px;background:rgba(11,103,190,0.18);border-left:3px solid var(--red);border-radius:6px;font-size:12px;color:var(--ink2)}
+.msg.ai .cite a{color:var(--green);font-weight:700;cursor:pointer;text-decoration:underline}
+.msg.ai .copy-cite{font-size:10px;color:var(--ink3);margin-top:6px;cursor:pointer;font-weight:600;letter-spacing:1px}
+.msg.ai .copy-cite:hover{color:var(--green)}
+
+/* Compare bar */
+.comparebar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(12,36,82,0.95);border:1px solid var(--line2);border-radius:14px;padding:12px 18px;display:none;align-items:center;gap:14px;z-index:50;backdrop-filter:blur(16px);box-shadow:0 12px 40px rgba(0,0,0,0.5)}
+.comparebar.show{display:flex}
+.comparebar .pill{font-size:12px;color:var(--ink2);font-weight:600}
+.comparebar button.go{background:var(--green);color:white;font-weight:700;padding:8px 16px;border-radius:8px;font-size:13px}
+.comparebar button.clear{font-size:12px;color:var(--ink3)}
+
+/* Footer */
+footer{border-top:1px solid var(--line);padding:20px 24px;margin-top:40px}
+.fwrap{max-width:1480px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--ink3)}
+
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <div style="display:flex;align-items:center;gap:16px">
+      <a href="#" class="logo"><span class="or">OR</span><span class="acle">acle</span><span class="v2badge">V2</span></a>
+      <div class="divline"></div>
+      <div>
+        <div class="subtitle">GAUDIANI ATLAS · MITRAL VALVE REPAIR</div>
+        <div class="subtitle2">8 videos · Semantic AI · Khalpey AI Lab</div>
+      </div>
+    </div>
+    <div class="status">
+      <span class="pulse"></span>
+      <span>Shumway AI v2 Live</span>
+      <span class="demo-tag">DEMO · Khalpey AI Lab</span>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="label">KHALPEY AI LAB · ATARI AI LLC · CTSNET ATLAS PARTNERSHIP DEMO V2</div>
+  <h1>
+    <span class="big"><span class="or">OR</span><span class="acle">acle</span></span>
+    <span class="sub">The Operating System for Surgical Judgment</span>
+  </h1>
+  <p>Semantic search across 8 Gaudiani Mitral Valve Atlas videos. Every Shumway answer cites a real video + timestamp. No hallucinations.</p>
+  <div class="tabs">
+    <button class="tab active" data-tab="atlas">📚 Video Atlas</button>
+    <button class="tab" data-tab="shumway">🧠 Ask Shumway AI</button>
+    <button class="tab" data-tab="path">🎯 Learning Path</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ATLAS TAB -->
+  <div id="tab-atlas" class="tabpane">
+    <div class="searchwrap">
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="search" placeholder='Try: "P2 prolapse", "neochord technique", "calcified annulus", "redo repair"…'>
+        <span class="searchmeta" id="searchmeta"></span>
+      </div>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip" data-q="p2 prolapse">p2 prolapse</button>
+      <button class="chip" data-q="neochord">neochord</button>
+      <button class="chip" data-q="p1">p1 leaflet</button>
+      <button class="chip" data-q="bileaflet">bileaflet</button>
+      <button class="chip" data-q="calcified">calcified annulus</button>
+      <button class="chip" data-q="redo">redo</button>
+      <button class="chip" data-q="myectomy">myectomy</button>
+      <button class="chip" data-q="cox maze">cox maze</button>
+    </div>
+
+    <div class="layout">
+      <aside class="side">
+        <div class="group">
+          <h3>Difficulty</h3>
+          <div id="diff-facets"></div>
+        </div>
+        <div class="group">
+          <h3>Anatomy / Segment</h3>
+          <div id="anat-facets"></div>
+        </div>
+        <div class="group">
+          <h3>Technique</h3>
+          <div id="tech-facets"></div>
+        </div>
+        <div class="group">
+          <h3>Surgeon</h3>
+          <div id="surg-facets"></div>
+        </div>
+        <button id="clear-filters" style="font-size:11px;color:var(--red);font-weight:700;letter-spacing:1px;margin-top:8px">CLEAR ALL FILTERS</button>
+      </aside>
+
+      <div>
+        <div class="modebar">
+          <span class="count-pill" id="resultcount">8 videos — all</span>
+          <select class="sort" id="sort">
+            <option value="default">Default order</option>
+            <option value="relevance">Relevance (search active)</option>
+            <option value="difficulty">Difficulty (easy → hard)</option>
+            <option value="duration">Duration (short → long)</option>
+            <option value="date">Newest first</option>
+          </select>
+        </div>
+        <div id="grid" class="grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHUMWAY TAB -->
+  <div id="tab-shumway" class="tabpane hidden">
+    <div class="shumway-wrap">
+      <div id="chat" class="chat">
+        <div class="msg ai">
+          <div class="who">SHUMWAY AI · v2</div>
+          <div>I am Dr Norman Shumway. Ask me anything about mitral valve repair as taught in the Gaudiani Atlas. Every answer I give cites the exact video and timestamp it came from. Try: <em>"How do I size a neochord for P2 prolapse?"</em> or <em>"When do I add a Cox Maze to mitral repair?"</em></div>
+        </div>
+      </div>
+      <div class="searchwrap" style="margin-top:18px">
+        <div class="searchbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <input id="shumway-input" placeholder='Ask Shumway… ("How do I repair P2 prolapse with neochords?")'>
+        </div>
+      </div>
+      <div class="chips" style="margin-top:14px">
+        <button class="chip" data-shum="How do I size a neochord for P2 prolapse?">neochord sizing</button>
+        <button class="chip" data-shum="When do I do a Cox Maze with mitral repair?">cox maze indications</button>
+        <button class="chip" data-shum="How do I handle a calcified mitral annulus?">calcified annulus</button>
+        <button class="chip" data-shum="What is the upper ministernotomy approach?">upper ministernotomy</button>
+        <button class="chip" data-shum="How do I repair bileaflet prolapse?">bileaflet repair</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATH TAB -->
+  <div id="tab-path" class="tabpane hidden">
+    <div style="max-width:980px;margin:0 auto">
+      <h2 style="font-size:22px;font-weight:800;margin-bottom:8px">Structured Learning Path</h2>
+      <p style="color:var(--ink3);margin-bottom:24px;font-size:14px">Progress from foundational mitral anatomy through expert-level redo repair. Built for surgical residents and early-career attendings.</p>
+      <div id="path"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Compare bar -->
+<div id="comparebar" class="comparebar">
+  <span class="pill" id="compare-pill">0 selected for compare</span>
+  <button class="go" id="compare-go">Compare side-by-side →</button>
+  <button class="clear" id="compare-clear">Clear</button>
+</div>
+
+<!-- Video Modal -->
+<div id="modal" class="modal">
+  <div class="modalbox">
+    <div class="modalhead">
+      <div>
+        <h2 id="m-title"></h2>
+        <div class="meta" id="m-meta"></div>
+      </div>
+      <button class="modalclose" id="m-close">×</button>
+    </div>
+    <div class="modalbody">
+      <div class="player" id="m-player">
+        <div class="placeholder">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 20,12 8,19"/></svg>
+          <div style="font-size:14px;color:var(--ink);font-weight:700;margin-bottom:6px">Video player placeholder</div>
+          <div style="font-size:12px">Live demo will stream from CTSNet CDN. Click chapters at right to jump to timestamp.</div>
+          <div id="m-current-chap" style="margin-top:14px;font-size:12px;color:var(--green);font-weight:700"></div>
+        </div>
+      </div>
+      <div class="chapters">
+        <h4>CHAPTERS · CLICK TO JUMP</h4>
+        <div id="m-chapters"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="fwrap">
+    <div><span class="logo" style="font-size:14px"><span class="or">OR</span><span class="acle">acle</span></span> v2 · Khalpey AI Lab · ATARI AI LLC · Built for CTSNet Partnership</div>
+    <div style="color:rgba(165,211,233,0.5)">Dr. Zain Khalpey MD PhD FACS · zain@khalpey.ai · khalpey.ai</div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

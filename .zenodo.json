@@ -1,0 +1,27 @@
+{
+  "title": "ORacle Demo v2 \u2014 Surgical Video Intelligence",
+  "description": "Standalone non-PHI CTSNet-oriented demo for AI search and Shumway tutor over public surgical atlas metadata.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "creators": [
+    {
+      "name": "Khalpey, Zain",
+      "affiliation": "Arizona State University; HonorHealth; Khalpey AI Lab (ATARI AI)"
+    }
+  ],
+  "keywords": [
+    "oracle",
+    "surgical-video",
+    "ctsnet",
+    "demo",
+    "kai-fabric"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zkhalpey/oracle-demo-v2",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}
